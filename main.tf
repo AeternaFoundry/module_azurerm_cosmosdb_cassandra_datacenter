@@ -13,5 +13,15 @@ resource "azurerm_cosmosdb_cassandra_datacenter" "cosmosdb_cassandra_datacenters
   managed_disk_customer_key_uri   = each.value.managed_disk_customer_key_uri
   node_count                      = each.value.node_count
   sku_name                        = each.value.sku_name
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
