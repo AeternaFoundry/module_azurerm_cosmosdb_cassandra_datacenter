@@ -53,6 +53,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_cassandra_datacenters : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.cassandra_cluster_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_cassandra_datacenters : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_cassandra_datacenters : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.delegated_management_subnet_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_cassandra_datacenters : (
         v.base64_encoded_yaml_fragment == null || (length(v.base64_encoded_yaml_fragment) > 0)
       )
     ])
@@ -90,6 +114,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
